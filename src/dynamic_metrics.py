@@ -6,6 +6,10 @@ from pathlib import Path
 
 from utils import read_sysfs, collect_live_gpu
 
+import os
+
+dynamic_scorer_pid = os.getpid()
+
 specs = json.loads(Path("./static.json").read_text())
 
 def compute_dccs():
@@ -74,16 +78,36 @@ def compute_dccs():
     cpu_freq_mhz_norm = metrics["cpu"]["cpu_freq_mhz"] / specs["cpu"]["base_freq_mhz"]
     cpu_utilization_pct_norm = metrics["cpu"]["cpu_utilization_pct"] / 100
 
+    ram_util_mb_norm = metrics["ram"]["ram_util_mb"] / (specs["ram"]["capacity_gib"] * 1024)
+
+
     gpu_mem_clock_mhz_norm = metrics["gpu"]["gpu_mem_clock_mhz"] / specs["gpu"][0]["max_mem_clock_mhz"]
     gpu_mem_pct_norm = metrics["gpu"]["gpu_mem_pct"] / 100
     gpu_pct_norm = metrics["gpu"]["gpu_pct"] / 100
     gpu_sm_clock_mhz_norm = metrics["gpu"]["gpu_sm_clock_mhz"] / specs["gpu"][0]["max_sm_clock_mhz"]
     gpu_vram_mib_norm = metrics["gpu"]["gpu_vram_mib"] / (specs["gpu"][0]["vram_gib"] * 1024)
 
-    util_score =  (cpu_freq_mhz_norm + cpu_utilization_pct_norm + gpu_mem_clock_mhz_norm + 
-                    gpu_mem_pct_norm + gpu_pct_norm + gpu_sm_clock_mhz_norm + gpu_vram_mib_norm) / 7
+    util_score =  (cpu_utilization_pct_norm +  
+                     + gpu_pct_norm + gpu_vram_mib_norm + ram_util_mb_norm) / 4
+
+    print(metrics["cpu"]["cpu_utilization_pct"])
+    print(cpu_utilization_pct_norm)
 
     return metrics, util_score
+
+def individual_score(individual_metrics):
+    # {'pids': [], 'ram': 0, 'cpu': 0, 'gpu': {'vram': 0, 'sm': 0}, 'score': 0, 'cpu_overall': 0}
+
+
+    cpu_utilization_pct_norm = round(individual_metrics["cpu_overall"] / 100, 5)
+    ram_util_mb_norm = round(individual_metrics["ram"] / (specs["ram"]["capacity_gib"] * 1024), 5)
+    gpu_pct_norm = round(individual_metrics["gpu"]["sm"] / 100, 5)
+    gpu_vram_mib_norm = round(individual_metrics["gpu"]["vram"] / (specs["gpu"][0]["vram_gib"] * 1024), 5)
+    
+    
+
+    return (cpu_utilization_pct_norm +  
+                     + gpu_pct_norm + gpu_vram_mib_norm + ram_util_mb_norm) / 4
 
 if __name__ == "__main__":
 

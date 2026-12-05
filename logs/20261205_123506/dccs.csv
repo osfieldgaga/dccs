@@ -1,0 +1,7 @@
+timestamp,dccs,ram_util_mb,ram_avail_mb,ram_swap_mb,cpu_freq_mhz,cpu_utilization_pct,cpu_temp_c,cpu_power_w,params_used
+2026-12-05T12:35:08.687,15.77,11169.15234375,20634.57421875,0.0,2393.45,8.6,51.0,0,"cpu_utilization_pct_norm, gpu_pct_norm, gpu_vram_mib_norm, ram_util_mb_norm"
+2026-12-05T12:35:10.326,25.05,11384.89453125,20418.83203125,0.0,3312.19,14.0,52.0,0,"cpu_utilization_pct_norm, gpu_pct_norm, gpu_vram_mib_norm, ram_util_mb_norm"
+2026-12-05T12:35:11.944,15.52,11412.6953125,20391.03125,0.0,2268.32,12.8,51.0,0,"cpu_utilization_pct_norm, gpu_pct_norm, gpu_vram_mib_norm, ram_util_mb_norm"
+2026-12-05T12:35:13.610,16.87,11358.0859375,20445.640625,0.0,2387.69,8.4,51.0,0,"cpu_utilization_pct_norm, gpu_pct_norm, gpu_vram_mib_norm, ram_util_mb_norm"
+2026-12-05T12:35:15.231,17.36,11297.25390625,20506.47265625,0.0,2643.9,10.6,51.0,0,"cpu_utilization_pct_norm, gpu_pct_norm, gpu_vram_mib_norm, ram_util_mb_norm"
+2026-12-05T12:35:16.864,16.22,11184.16015625,20619.56640625,0.0,2327.28,8.4,51.0,0,"cpu_utilization_pct_norm, gpu_pct_norm, gpu_vram_mib_norm, ram_util_mb_norm"

@@ -5,7 +5,7 @@ from pathlib import Path
 
 LOG_ROOT = Path(__file__).resolve().parent.parent / "logs"
 
-BASE_FIELDS = ["timestamp", "pids", "ram", "cpu", "cpu_overall", "gpu_vram", "gpu_sm"]
+BASE_FIELDS = ["timestamp", "pids", "ram", "cpu", "cpu_overall", "gpu_vram", "gpu_sm", "score"]
 
 ROS_FIELDS = {
     "lidar": ["sensor_stamp_ns", "width", "height", "npts", "pt_step",
@@ -17,8 +17,9 @@ ROS_FIELDS = {
 DCCS_FIELDS = ["timestamp", "dccs", "ram_util_mb", "ram_avail_mb", "ram_swap_mb",
                "cpu_freq_mhz", "cpu_utilization_pct", "cpu_temp_c", "cpu_power_w", "params_used"]
 
-PARAMS_USED = ("cpu_freq_mhz_norm, cpu_utilization_pct_norm, gpu_mem_clock_mhz_norm, "
-               "gpu_mem_pct_norm, gpu_pct_norm, gpu_sm_clock_mhz_norm, gpu_vram_mib_norm")
+PARAMS_USED = ("cpu_utilization_pct_norm, gpu_pct_norm, gpu_vram_mib_norm, ram_util_mb_norm")
+
+
 
 
 def _append_row(path, fields, row):
@@ -60,6 +61,7 @@ def log_sensors(session_stamp, dccs=None, metrics=None, ros_lidar=None, ros_came
             "cpu_overall": util["cpu_overall"],
             "gpu_vram": gpu.get("vram", 0),
             "gpu_sm": gpu.get("sm", 0),
+            "score": util["score"]
         }
         row.update(_ros_row(ros_by_sensor.get(sensor)))
 

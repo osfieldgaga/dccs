@@ -2,6 +2,12 @@
 import json
 import re
 import subprocess
+import sys
+import time
+import shutil
+
+HOME_CLEAR = "\033[H\033[J"      # cursor to top-left, clear to end of screen
+HIDE_CURSOR, SHOW_CURSOR = "\033[?25l", "\033[?25h"
 
 def bytes2MB (bytes):
     return round(int(bytes) / (1024 * 1024), 2)
@@ -221,3 +227,122 @@ def collect_live_gpu():
         "gpu_temp_c": temp_c,
         "gpu_power_w": gpu_power_w
     }
+
+
+
+## --- for displaying 
+def _f(v, fmt="{:.1f}"):
+    if v is None:
+        return "--"
+    try:
+        return fmt.format(v)
+    except (ValueError, TypeError):
+        return str(v)
+
+
+def _bytes(n):
+    if n is None:
+        return "--"
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024:
+            return f"{n:.0f}{unit}" if unit == "B" else f"{n:.1f}{unit}"
+        n /= 1024
+    return f"{n:.1f}TB"
+
+
+def _age(stamp_ns):
+    # Only meaningful if sensor stamps are wall-clock (not use_sim_time)
+    if not stamp_ns:
+        return "--"
+    return f"{(time.time_ns() - stamp_ns) / 1e6:.0f}ms"
+
+
+# ---- Layout config -------------------------------------------------------
+NAME_W = 14  # wide enough for "PATH PLANNING"
+
+# (header, width, getter, format)
+COLS = [
+    ("CPU%",     7,  lambda u: u.get("cpu"),                     "{:.1f}"),
+    ("CPU tot%", 10, lambda u: u.get("cpu_overall"),             "{:.1f}"),
+    ("RAM MB",   9,  lambda u: u.get("ram"),                     "{:.0f}"),
+    ("SM%",      6,  lambda u: (u.get("gpu") or {}).get("sm"),   "{:.0f}"),
+    ("VRAM MB",  9,  lambda u: (u.get("gpu") or {}).get("vram"), "{:.0f}"),
+    ("CC",       7,  lambda u: u.get("score"),                   "{:.1f}"),
+]
+
+# Section title -> util names in that section, in display order.
+# Anything in utils not listed here lands in UTILITIES automatically.
+GROUPS = {
+    "SENSORS":       ["LiDAR", "Cam", "GPS", "Radar"],
+    "PERCEPTION":    [],
+    "PATH PLANNING": [],
+    "CONTROLS":      [],
+    # "UTILITIES":     ["Scripts"]
+}
+
+
+# ---- Table helpers -------------------------------------------------------
+def _pids(u):
+    pids = u.get("pids") or []
+    if not pids:
+        return "-"
+    return ",".join(map(str, pids[:4])) + ("…" if len(pids) > 4 else "")
+
+
+def _header(title):
+    cells = "".join(f"{h:>{w}}" for h, w, _, _ in COLS)
+    return f"{title:<{NAME_W}}{cells}  PIDs"
+
+
+def _row(name, u):
+    cells = "".join(f"{_f(get(u), fmt):>{w}}" for _, w, get, fmt in COLS)
+    return f"{name:<{NAME_W}}{cells}  {_pids(u)}"
+
+
+def _table(title, names, utils, bar):
+    rows = [_row(n, utils[n]) for n in names if n in utils]
+    return [_header(title), bar, *(rows or ["  coming soon"]), bar]
+
+
+def _ros_section(ros, bar):
+    l, c = ros.get("lidar") or {}, ros.get("cam") or {}
+    return [
+        "ROS STATS",
+        f"LiDAR  hz {_f(l.get('hz'))} (stamp {_f(l.get('hz_stamp'))})   "
+        f"age {_age(l.get('sensor_stamp_ns'))}   msg {_bytes(l.get('cloud_size_bytes'))}",
+        f"       pts {_f(l.get('npts'), '{:,}')}   {_f(l.get('width'), '{}')}x{_f(l.get('height'), '{}')}   "
+        f"pt_step {_f(l.get('pt_step'), '{}')}B   dense {_f(l.get('is_dense'), '{}')}",
+        "",
+        f"Cam    hz {_f(c.get('hz'))} (stamp {_f(c.get('hz_stamp'))})   "
+        f"age {_age(c.get('sensor_stamp_ns'))}   msg {_bytes(c.get('img_size_bytes'))}",
+        f"       {_f(c.get('width'), '{}')}x{_f(c.get('height'), '{}')} ({_f(c.get('npixels'), '{:,}')} px)   "
+        f"enc {_f(c.get('encoding'), '{}')}   step {_f(c.get('step'), '{}')}   "
+        f"bigendian {_f(c.get('is_bigendian'), '{}')}",
+        bar,
+    ]
+
+
+# ---- Main render ---------------------------------------------------------
+def render(utils, ros, spin_alive, dccs=None, log_name=None, groups=GROUPS):
+    w = min(shutil.get_terminal_size((90, 24)).columns, 100)
+    bar = "─" * w
+
+    out = [
+        f"COMPUTE MONITOR  {time.strftime('%H:%M:%S')}    "
+        f"spin: {'alive' if spin_alive else 'DEAD'}    DCCS: {_f(dccs, '{:.3f}')}",
+        f"SAVING TO LOG FOLDER /logs/{log_name}" if log_name is not None else "ONLY DISPLAYING, NOT SAVING TO LOG FOLDER",
+        bar,
+    ]
+
+    for i, (title, names) in enumerate(groups.items()):
+        out += _table(title, names, utils, bar)
+        if i == 0:                        # ROS stats right after SENSORS
+            out += _ros_section(ros, bar)
+
+    grouped = {n for names in groups.values() for n in names}
+    leftovers = [n for n in utils if n not in grouped]
+    out += _table("UTILITIES", leftovers, utils, bar)
+
+    out.append("Ctrl+C to quit")
+    sys.stdout.write(HOME_CLEAR + "\n".join(out) + "\n")
+    sys.stdout.flush()

@@ -3,6 +3,7 @@ Install turbostat
 sudo apt update
 sudo apt install linux-cpupower
 
+
 ## Setup
 
 Make the energy file readable to avoid using sudo every time you need to launch
