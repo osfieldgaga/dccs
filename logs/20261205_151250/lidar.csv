@@ -1,0 +1,2 @@
+timestamp,pids,ram,cpu,cpu_overall,gpu_vram,gpu_sm,score,sensor_stamp_ns,width,height,npts,pt_step,cloud_size_bytes,is_dense,hz,hz_stamp
+2026-12-05T15:12:51.808,4547 4562,55.91,10.0,0.42,0,0,0.149,,402,1,402,26,10452,False,20.49,20.22
