@@ -1,0 +1,2 @@
+timestamp,pids,ram,cpu,cpu_overall,gpu_vram,gpu_sm,score,sensor_stamp_ns,width,height,npixels,encoding,step,is_bigendian,img_size_bytes,hz,hz_stamp
+2026-12-09T14:10:19.559,4794,86.74,0.0,0.0,0,0,0.06625,,2064,1544,3186816,bayer_rggb8,2064,0,3186816,2.0,2.0

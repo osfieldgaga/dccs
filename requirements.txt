@@ -1,4 +1,3 @@
-action-msgs==1.2.2
 action-tutorials-interfaces==0.20.9
 action-tutorials-py==0.20.7
 actionlib-msgs==4.9.0

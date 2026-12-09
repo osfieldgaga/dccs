@@ -1,0 +1,2 @@
+timestamp,dccs,ram_util_mb,ram_avail_mb,ram_swap_mb,cpu_freq_mhz,cpu_utilization_pct,cpu_temp_c,cpu_power_w,params_used
+2026-12-09T14:10:19.559,12.4,3826.8125,27828.39453125,0.0,1200.23,11.5,36.0,0,"cpu_utilization_pct_norm, gpu_pct_norm, gpu_vram_mib_norm, ram_util_mb_norm"

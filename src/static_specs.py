@@ -7,6 +7,8 @@ Usage:
 
 Every collector returns a plain dict. Anything it cannot read is None, never a crash.
 """
+
+# TODO: do not commit the static json file
 import argparse
 import json
 import os

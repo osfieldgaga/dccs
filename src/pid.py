@@ -42,10 +42,10 @@ except Exception as e:
 # a specific process name may be tied to multiple PIDs
 # We care about the overall utilization for all PIDs under one process name
 
-# TODO: fill these with actual process names
+# TODO: make the processes names and PIDs portable, and not dependant on the computer
 
-lidar_processes = ['cepton_publisher_node', 'cepton_subscriber_node']
-camera_processes = ['camera_driver_node']
+lidar_processes = ['cepton_publisher_node', 'cepton_subscriber_node', 'velodyne']
+camera_processes = ['camera_driver_node', 'vimbax']
 gps_processes = ['novatel_oem7_driver_exe']
 radar_processes = ['']
 
@@ -61,9 +61,6 @@ sim_env_processes = ['CarlaUE4', 'matlab', 'MATLAB', 'UE4Editor']
 
 # TODO: in scripts that process images, colelct the PIDS for each one into a shared file or over ROS then append it
 
-
-# TODO: A ROS node to log the current perfs of each sensor (point cloud density, camera resolution etc)
-# TODO: log the computational footprint of the utilities (MATLAB, this script)
 
 
 sensor_monitor = SensorMonitor()
@@ -184,10 +181,10 @@ def main():
 
 
                 for lidar_process in lidar_processes:
-                    lidar_pids += get_pids_by_process(lidar_process)
+                    lidar_pids += get_pids_by_process(lidar_process, allow_partial_match=True)
 
                 for camera_process in camera_processes:
-                    camera_pids += get_pids_by_process(camera_process)
+                    camera_pids += get_pids_by_process(camera_process, allow_partial_match=True)
 
                 for gps_process in gps_processes:
                     gps_pids += get_pids_by_process(gps_process)

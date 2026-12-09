@@ -9,17 +9,17 @@ class SensorMonitor(Node):
     def __init__(self):
         super().__init__("dccs_sensor_monitor")
         
-
+        # TODO: make the topics agnostic to the computer
         self.lidar_subscriber = self.create_subscription(PointCloud2, 
-                                                         topic="/cepton_pcl2",
+                                                         topic="/velodyne_points",
                                                          qos_profile=qos_profile_sensor_data,
                                                          callback=self.lidar_callback)
         
         self._img_once_sub = self.create_subscription(
-            Image, '/flir_camera/image_raw', self.img_once_callback, qos_profile_sensor_data)
+            Image, '/vimbax_camera_104985/image_raw', self.img_once_callback, qos_profile_sensor_data)
         
         self.create_subscription(
-            CameraInfo, '/flir_camera/camera_info', self.cam_callback, qos_profile_sensor_data)
+            CameraInfo, '/vimbax_camera_104985/camera_info', self.cam_callback, qos_profile_sensor_data)
 
 
         # self._lidar_start_time = time.monotonic_ns()
