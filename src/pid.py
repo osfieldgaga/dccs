@@ -58,6 +58,8 @@ utilities_pids = [this_pid, dynamic_scorer_pid]
 
 sim_env_processes = ['CarlaUE4', 'matlab', 'MATLAB', 'UE4Editor']
 
+lidar_util = camera_util = gps_util = None
+
 
 # TODO: in scripts that process images, colelct the PIDS for each one into a shared file or over ROS then append it
 

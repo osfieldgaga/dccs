@@ -5,6 +5,8 @@ from pathlib import Path
 
 LOG_ROOT = Path(__file__).resolve().parent.parent / "logs"
 
+L0_ROOT = Path(__file__).resolve().parent.parent / "src" / "L0_sweeps"
+
 BASE_FIELDS = ["timestamp", "pids", "ram", "cpu", "cpu_overall", "gpu_vram", "gpu_sm", "score"]
 
 ROS_FIELDS = {
@@ -41,32 +43,50 @@ def _ros_row(ros):
     return row
 
 
-def log_sensors(session_stamp, dccs=None, metrics=None, ros_lidar=None, ros_camera=None, **sensors):
+def log_sensors(session_stamp, dccs=None, metrics=None, ros_lidar=None, ros_camera=None, is_l0=False, L0_FIELDS=[], l0_sensor=None, l0_data=None, **sensors):
     """log_sensors(stamp, dccs, metrics, ros_lidar=snap["lidar"], ros_camera=snap["cam"],
                    lidar=lidar_util, camera=camera_util, ...) -> logs/<stamp>/<sensor>.csv
     Pass the same stamp for the whole session so every call appends to the same folder."""
-    log_dir = LOG_ROOT / session_stamp
+
+    if is_l0:
+        log_dir = L0_ROOT / "L0_data" 
+    else:
+        log_dir = LOG_ROOT / session_stamp
+
+    print(log_dir)
+
     log_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().isoformat(timespec="milliseconds")
+
 
     ros_by_sensor = {"lidar": ros_lidar, "camera": ros_camera}
 
     for sensor, util in sensors.items():
-        gpu = util.get("gpu") or {}
-        row = {
-            "timestamp": timestamp,
-            "pids": " ".join(map(str, util["pids"])),
-            "ram": util["ram"],
-            "cpu": util["cpu"],
-            "cpu_overall": util["cpu_overall"],
-            "gpu_vram": gpu.get("vram", 0),
-            "gpu_sm": gpu.get("sm", 0),
-            "score": util["score"]
-        }
-        row.update(_ros_row(ros_by_sensor.get(sensor)))
-
-        fields = BASE_FIELDS + ROS_FIELDS.get(sensor, [])
-        _append_row(log_dir / f"{sensor}.csv", fields, row)
+        try:
+            gpu = util.get("gpu") or {}
+            row = {
+                "timestamp": timestamp,
+                "pids": " ".join(map(str, util["pids"])),
+                "ram": util["ram"],
+                "cpu": util["cpu"],
+                "cpu_overall": util["cpu_overall"],
+                "gpu_vram": gpu.get("vram", 0),
+                "gpu_sm": gpu.get("sm", 0),
+                "score": util["score"]
+            }
+            row.update(_ros_row(ros_by_sensor.get(sensor)))
+    
+            if not is_l0:
+                fields = BASE_FIELDS + ROS_FIELDS.get(sensor, [])
+                _append_row(log_dir / f"{sensor}.csv", fields, row)
+            else:
+                print("Updating L0 log for", l0_sensor)
+                fields = BASE_FIELDS + ROS_FIELDS.get(sensor, []) + L0_FIELDS
+    
+                row.update(l0_data)
+                _append_row(log_dir / f"{l0_sensor}.csv", fields, row)
+        except Exception as e:
+            print("Exception on", sensor, "and", util, ":", e)
 
     # DCCS: once per call, not once per sensor
     if dccs is not None and metrics is not None:
@@ -82,3 +102,13 @@ def log_sensors(session_stamp, dccs=None, metrics=None, ros_lidar=None, ros_came
             "cpu_power_w": metrics["cpu"]["cpu_power_w"],
             "params_used": PARAMS_USED,
         })
+
+def log_L0(session_name, L0_fields, **sensor):
+    log_dir = L0_ROOT / "L0_data" 
+
+    a, b = sensor.items()
+
+    print(a, b)
+
+
+    

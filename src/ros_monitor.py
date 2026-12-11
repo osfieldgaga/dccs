@@ -21,6 +21,10 @@ class SensorMonitor(Node):
         self.create_subscription(
             CameraInfo, '/flir_camera/camera_info', self.cam_callback, qos_profile_sensor_data)
 
+        # GPS data
+        # self.create_subscription(
+        #             CameraInfo, '/flir_camera/camera_info', self.cam_callback, qos_profile_sensor_data)
+
 
         # self._lidar_start_time = time.monotonic_ns()
         self._lidar_last_dt = None
