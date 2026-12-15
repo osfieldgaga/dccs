@@ -159,7 +159,7 @@ def main():
     DATE = "12152026"
     CAMERA = "chameleon3"
     RESOLUTION = "2048x1536"
-    SET_FREQ = 55.0
+    SET_FREQ = 1.0
     ENV = "indoor_bright"
 
     w, h = map(int, RESOLUTION.split("x"))

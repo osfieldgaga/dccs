@@ -1,0 +1,38 @@
+rosbag2_bagfile_information:
+  version: 5
+  storage_identifier: mcap
+  duration:
+    nanoseconds: 55154747620
+  starting_time:
+    nanoseconds_since_epoch: 1797377635114237340
+  message_count: 831
+  topics_with_message_count:
+    - topic_metadata:
+        name: /flir_camera/camera_info
+        type: sensor_msgs/msg/CameraInfo
+        serialization_format: cdr
+        offered_qos_profiles: "- history: 1\n  depth: 4\n  reliability: 1\n  durability: 2\n  deadline:\n    sec: 9223372036\n    nsec: 854775807\n  lifespan:\n    sec: 9223372036\n    nsec: 854775807\n  liveliness: 1\n  liveliness_lease_duration:\n    sec: 9223372036\n    nsec: 854775807\n  avoid_ros_namespace_conventions: false"
+      message_count: 277
+    - topic_metadata:
+        name: /flir_camera/meta
+        type: flir_camera_msgs/msg/ImageMetaData
+        serialization_format: cdr
+        offered_qos_profiles: "- history: 1\n  depth: 1\n  reliability: 1\n  durability: 2\n  deadline:\n    sec: 9223372036\n    nsec: 854775807\n  lifespan:\n    sec: 9223372036\n    nsec: 854775807\n  liveliness: 1\n  liveliness_lease_duration:\n    sec: 9223372036\n    nsec: 854775807\n  avoid_ros_namespace_conventions: false"
+      message_count: 277
+    - topic_metadata:
+        name: /flir_camera/image_raw
+        type: sensor_msgs/msg/Image
+        serialization_format: cdr
+        offered_qos_profiles: "- history: 1\n  depth: 4\n  reliability: 1\n  durability: 2\n  deadline:\n    sec: 9223372036\n    nsec: 854775807\n  lifespan:\n    sec: 9223372036\n    nsec: 854775807\n  liveliness: 1\n  liveliness_lease_duration:\n    sec: 9223372036\n    nsec: 854775807\n  avoid_ros_namespace_conventions: false"
+      message_count: 277
+  compression_format: ""
+  compression_mode: ""
+  relative_file_paths:
+    - 12152026_chameleon3_2048x1536_5.0hz_indoor_bright_0.mcap
+  files:
+    - path: 12152026_chameleon3_2048x1536_5.0hz_indoor_bright_0.mcap
+      starting_time:
+        nanoseconds_since_epoch: 1797377635114237340
+      duration:
+        nanoseconds: 55154747620
+      message_count: 831
