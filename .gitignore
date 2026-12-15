@@ -1,3 +1,12 @@
 static.json
 venv
 .vscode
+
+# Byte-compiled / optimized / DLL files
+src/__pycache__/
+L0_sweeps/__pycache__/
+*.py[cod]
+*$py.class
+
+# ROS bags
+*.mcap

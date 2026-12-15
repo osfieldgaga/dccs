@@ -1,2 +1,0 @@
-timestamp,pids,ram,cpu,cpu_overall,gpu_vram,gpu_sm,score,sensor_stamp_ns,width,height,npixels,encoding,step,is_bigendian,img_size_bytes,hz,hz_stamp,relative_luminance,auto_exposure,exposure_time,dccs,ram_util_mb,ram_avail_mb,ram_swap_mb,cpu_freq_mhz,cpu_utilization_pct,cpu_temp_c,cpu_power_w,params_used
-2026-12-10T21:41:10.486,1 2 3,0,12,13,32,45,31,,,,,,,,,,,baba,shazam,1 billion,42,4096.5,12288.0,512.0,3200.0,24.7,58.2,45.6,"{'batch_size': 32, 'threads': 4}"

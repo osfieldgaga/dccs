@@ -2,6 +2,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import PointCloud2, Image, CameraInfo
+from flir_camera_msgs.msg import ImageMetaData
 import time
 import threading
 
@@ -21,9 +22,13 @@ class SensorMonitor(Node):
         self.create_subscription(
             CameraInfo, '/flir_camera/camera_info', self.cam_callback, qos_profile_sensor_data)
 
+        self.create_subscription(
+                    ImageMetaData, '/flir_camera/meta', self.cam_meta_callback, qos_profile_sensor_data)
+
         # GPS data
         # self.create_subscription(
         #             CameraInfo, '/flir_camera/camera_info', self.cam_callback, qos_profile_sensor_data)
+
 
 
         # self._lidar_start_time = time.monotonic_ns()
@@ -33,6 +38,9 @@ class SensorMonitor(Node):
         self._lock = threading.Lock()
 
         self._cam_static = None   # encoding, step, is_bigendian (from one image)
+
+        self.image_msg = None
+        self._raw_img_sub = None
 
         # LiDAR values
         self.lidar = {
@@ -63,6 +71,23 @@ class SensorMonitor(Node):
         
 
         self.get_logger().info("DCCS Sensor Monitor up.")
+
+
+    def create_raw_img_sub(self):
+        """
+        Special function to create a subscriber to the raw image, mainly for the L0 recorder
+        """
+        self._raw_img_sub = self.create_subscription(
+                    Image, '/flir_camera/image_raw', self.cam_callback_raw_img, qos_profile_sensor_data)
+                
+
+    def get_img_msg(self):
+        """
+        Special function get the raw image, mainly for the L0 recorder
+        """
+        with self._lock:
+            return self.image_msg
+        
 
     def img_once_callback(self, msg: Image):
         if self._cam_static is not None:
@@ -100,10 +125,18 @@ class SensorMonitor(Node):
         self._lidar_last_dt = now
         self._lidar_last_stamp = now_stamp_ns
 
+    def cam_callback_raw_img(self, msg: Image):
+        """
+        This callback is only meant to be used with the L0 recorder since it takes the full image being recorded
+        """
+        with self._lock:
+            self.image_msg = msg # for the L0 monitor that analyzes the image
 
     def cam_callback(self, msg: CameraInfo):
+
         now = time.monotonic_ns()
         now_stamp_ns = msg.header.stamp.sec * 1_000_000_000 + msg.header.stamp.nanosec
+
 
         if self._cam_last_dt is not None and self._cam_last_stamp is not None:
             period_ns = now - self._cam_last_dt
@@ -127,6 +160,22 @@ class SensorMonitor(Node):
 
         self._cam_last_dt = now
         self._cam_last_stamp = now_stamp_ns
+
+    def cam_meta_callback(self, msg: CameraInfo):
+    
+            now = time.monotonic_ns()
+            now_stamp_ns = msg.header.stamp.sec * 1_000_000_000 + msg.header.stamp.nanosec
+    
+            if self._cam_last_dt is not None and self._cam_last_stamp is not None:
+                with self._lock:
+                    self.cam.update({
+                        "exposure_time": msg.exposure_time,
+                        "max_exposure_time": msg.max_exposure_time,
+                        "gain": msg.gain,
+                    })
+    
+            self._cam_last_dt = now
+            self._cam_last_stamp = now_stamp_ns
 
 
     def snapshot_sensors(self):

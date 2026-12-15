@@ -1,0 +1,2 @@
+timestamp,pids,ram,cpu,cpu_overall,gpu_vram,gpu_sm,score
+2026-12-11T15:48:31.353,8473,30.52,0.0,0.0,0,0,0.024

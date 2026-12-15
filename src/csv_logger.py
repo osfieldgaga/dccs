@@ -1,11 +1,11 @@
-"""Write the per-sensor util dicts from pid.py, plus ROS sensor info, to CSV files in <project>/logs/<session stamp>/."""
+"""Write the per-sensor util dicts from dccs.py, plus ROS sensor info, to CSV files in <project>/logs/<session stamp>/."""
 import csv
 from datetime import datetime
 from pathlib import Path
 
 LOG_ROOT = Path(__file__).resolve().parent.parent / "logs"
 
-L0_ROOT = Path(__file__).resolve().parent.parent / "src" / "L0_sweeps"
+L0_ROOT = Path(__file__).resolve().parent.parent / "L0_sweeps"
 
 BASE_FIELDS = ["timestamp", "pids", "ram", "cpu", "cpu_overall", "gpu_vram", "gpu_sm", "score"]
 
@@ -13,7 +13,8 @@ ROS_FIELDS = {
     "lidar": ["sensor_stamp_ns", "width", "height", "npts", "pt_step",
               "cloud_size_bytes", "is_dense", "hz", "hz_stamp"],
     "camera": ["sensor_stamp_ns", "width", "height", "npixels", "encoding", "step",
-               "is_bigendian", "img_size_bytes", "hz", "hz_stamp"],
+               "is_bigendian", "img_size_bytes", "hz", "hz_stamp",  "exposure_time", "max_exposure_time",
+                "gain"]
 }
 
 DCCS_FIELDS = ["timestamp", "dccs", "ram_util_mb", "ram_avail_mb", "ram_swap_mb",
@@ -39,7 +40,7 @@ def _ros_row(ros):
     if not ros:
         return {}
     row = dict(ros)
-    row["sensor_stamp_ns"] = row.pop("now_stamp_ns", None)
+    # row["sensor_stamp_ns"] = row.pop("now_stamp_ns", None)
     return row
 
 
@@ -74,17 +75,24 @@ def log_sensors(session_stamp, dccs=None, metrics=None, ros_lidar=None, ros_came
                 "gpu_sm": gpu.get("sm", 0),
                 "score": util["score"]
             }
-            row.update(_ros_row(ros_by_sensor.get(sensor)))
+            # row.update(_ros_row(ros_by_sensor.get(sensor)))
     
             if not is_l0:
+                row.update(_ros_row(ros_by_sensor.get(sensor)))
+
                 fields = BASE_FIELDS + ROS_FIELDS.get(sensor, [])
                 _append_row(log_dir / f"{sensor}.csv", fields, row)
+                
             else:
                 print("Updating L0 log for", l0_sensor)
+                # print(ros_by_sensor.get(l0_sensor))
+                row.update(_ros_row(ros_by_sensor.get(l0_sensor)))
+
                 fields = BASE_FIELDS + ROS_FIELDS.get(sensor, []) + L0_FIELDS
     
                 row.update(l0_data)
-                _append_row(log_dir / f"{l0_sensor}.csv", fields, row)
+                _append_row(log_dir / f"{session_stamp}.csv", fields, row)
+                print("Done")
         except Exception as e:
             print("Exception on", sensor, "and", util, ":", e)
 
@@ -102,13 +110,5 @@ def log_sensors(session_stamp, dccs=None, metrics=None, ros_lidar=None, ros_came
             "cpu_power_w": metrics["cpu"]["cpu_power_w"],
             "params_used": PARAMS_USED,
         })
-
-def log_L0(session_name, L0_fields, **sensor):
-    log_dir = L0_ROOT / "L0_data" 
-
-    a, b = sensor.items()
-
-    print(a, b)
-
 
     

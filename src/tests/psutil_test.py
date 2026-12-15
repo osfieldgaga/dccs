@@ -1,6 +1,6 @@
 import psutil
 import time
-from pid import get_pids_by_process
+from dccs import get_pids_by_process
 
 
 ## Sanity tests for psutil
