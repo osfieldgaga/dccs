@@ -1,0 +1,214 @@
+{
+  "indoor_bright": {
+    "2048x1536": {
+      "BayerRG8": {
+        "55": {
+          "status": "done",
+          "comment": ""
+        },
+        "40": {
+          "status": "done",
+          "comment": ""
+        },
+        "30": {
+          "status": "done",
+          "comment": ""
+        },
+        "20": {
+          "status": "done",
+          "comment": ""
+        },
+        "15": {
+          "status": "done",
+          "comment": ""
+        },
+        "10": {
+          "status": "done",
+          "comment": ""
+        },
+        "5": {
+          "status": "done",
+          "comment": ""
+        },
+        "1": {
+          "status": "done",
+          "comment": ""
+        }
+      },
+      "RGB8": {
+        "55": {
+          "status": "done",
+          "comment": ""
+        },
+        "40": {
+          "status": "done",
+          "comment": ""
+        },
+        "30": {
+          "status": "done",
+          "comment": ""
+        },
+        "20": {
+          "status": "done",
+          "comment": ""
+        },
+        "15": {
+          "status": "done",
+          "comment": ""
+        },
+        "10": {
+          "status": "done",
+          "comment": ""
+        },
+        "5": {
+          "status": "done",
+          "comment": ""
+        },
+        "1": {
+          "status": "done",
+          "comment": ""
+        }
+      }
+    },
+    "1920x1280": {
+      "BayerRG8": {
+        "55": {
+          "status": "done",
+          "comment": ""
+        },
+        "40": {
+          "status": "done",
+          "comment": ""
+        },
+        "30": {
+          "status": "done",
+          "comment": ""
+        },
+        "20": {
+          "status": "done",
+          "comment": ""
+        },
+        "15": {
+          "status": "done",
+          "comment": ""
+        },
+        "10": {
+          "status": "done",
+          "comment": ""
+        },
+        "5": {
+          "status": "done",
+          "comment": ""
+        },
+        "1": {
+          "status": "done",
+          "comment": ""
+        }
+      },
+      "RGB8": {
+        "55": {
+          "status": "done",
+          "comment": ""
+        },
+        "40": {
+          "status": "done",
+          "comment": ""
+        },
+        "30": {
+          "status": "done",
+          "comment": ""
+        },
+        "20": {
+          "status": "done",
+          "comment": ""
+        },
+        "15": {
+          "status": "done",
+          "comment": ""
+        },
+        "10": {
+          "status": "done",
+          "comment": ""
+        },
+        "5": {
+          "status": "done",
+          "comment": ""
+        },
+        "1": {
+          "status": "done",
+          "comment": ""
+        }
+      }
+    },
+    "960x640": {
+      "BayerRG8": {
+        "55": {
+          "status": "done",
+          "comment": ""
+        },
+        "40": {
+          "status": "done",
+          "comment": ""
+        },
+        "30": {
+          "status": "done",
+          "comment": ""
+        },
+        "20": {
+          "status": "done",
+          "comment": ""
+        },
+        "15": {
+          "status": "done",
+          "comment": ""
+        },
+        "10": {
+          "status": "done",
+          "comment": ""
+        },
+        "5": {
+          "status": "done",
+          "comment": ""
+        },
+        "1": {
+          "status": "done",
+          "comment": ""
+        }
+      },
+      "RGB8": {
+        "55": {
+          "status": "done",
+          "comment": ""
+        },
+        "40": {
+          "status": "done",
+          "comment": ""
+        },
+        "30": {
+          "status": "done",
+          "comment": ""
+        },
+        "20": {
+          "status": "done",
+          "comment": ""
+        },
+        "15": {
+          "status": "done",
+          "comment": ""
+        },
+        "10": {
+          "status": "done",
+          "comment": ""
+        },
+        "5": {
+          "status": "done",
+          "comment": ""
+        },
+        "1": {
+          "status": "done",
+          "comment": ""
+        }
+      }
+    }
+  }
+}

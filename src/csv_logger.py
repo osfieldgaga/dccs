@@ -44,13 +44,16 @@ def _ros_row(ros):
     return row
 
 
-def log_sensors(session_stamp, dccs=None, metrics=None, ros_lidar=None, ros_camera=None, is_l0=False, L0_FIELDS=[], l0_sensor=None, l0_data=None, **sensors):
+def log_sensors(session_stamp, log_dir_path=None, dccs=None, metrics=None, ros_lidar=None, ros_camera=None, is_l0=False, L0_FIELDS=[], l0_sensor=None, l0_data=None, **sensors):
     """log_sensors(stamp, dccs, metrics, ros_lidar=snap["lidar"], ros_camera=snap["cam"],
                    lidar=lidar_util, camera=camera_util, ...) -> logs/<stamp>/<sensor>.csv
     Pass the same stamp for the whole session so every call appends to the same folder."""
 
     if is_l0:
-        log_dir = L0_ROOT / "L0_data" 
+        if log_dir_path:
+            log_dir = log_dir_path
+        else:
+            log_dir = L0_ROOT / "L0_data" 
     else:
         log_dir = LOG_ROOT / session_stamp
 

@@ -17,6 +17,7 @@ import argparse
 import sys
 import os
 from rclpy.executors import SingleThreadedExecutor, MultiThreadedExecutor
+import traceback
 
 this_pid = os.getpid()
 
@@ -175,10 +176,25 @@ class DCCS():
     def get_sensor_monitor(self):
         return self.sensor_monitor
 
+    # def start_spin(self):
+    #     self.executor = MultiThreadedExecutor()
+    #     self.executor.add_node(self.sensor_monitor)
+    #     self.spin_thread = threading.Thread(target=self.executor.spin, daemon=True)
+    #     self.spin_thread.start()
+
+
     def start_spin(self):
         self.executor = MultiThreadedExecutor()
         self.executor.add_node(self.sensor_monitor)
-        self.spin_thread = threading.Thread(target=self.executor.spin, daemon=True)
+
+        def _spin():
+            try:
+                self.executor.spin()
+            except Exception:
+                print("SPIN THREAD DIED:")
+                traceback.print_exc()
+
+        self.spin_thread = threading.Thread(target=_spin, daemon=True)
         self.spin_thread.start()
 
     def stop_spin(self):

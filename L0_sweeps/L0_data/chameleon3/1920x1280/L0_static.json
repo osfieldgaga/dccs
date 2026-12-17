@@ -1,0 +1,21 @@
+{
+    "date": "12162026",
+    "sensor_type": "camera",
+    "camera": "chameleon3",
+    "environment": "indoor_dark",
+    "resolution": "1920x1280",
+    "width_px": 1920,
+    "height_px": 1280,
+    "pixels_per_frame": 2457600,
+    "set_freq_hz": 1.0,
+    "driver_buffer_count": 4,
+    "ros_pub_queue_size": 4,
+    "ros_sub_queue_size": 5,
+    "usbfs_memory_mb": 1000,
+    "ipfrag_time_s": 3,
+    "ipfrag_high_thresh_bytes": 134217728,
+    "rmw_implementation": "rmw_cyclonedds_cpp",
+    "interval_s": 1.0,
+    "max_records": 30,
+    "warmup_s": 2.0
+}

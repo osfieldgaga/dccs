@@ -1,8 +1,8 @@
 {
-    "date": "12152026",
+    "date": "12162026",
     "sensor_type": "camera",
     "camera": "chameleon3",
-    "environment": "indoor_bright",
+    "environment": "indoor_dark",
     "resolution": "2048x1536",
     "width_px": 2048,
     "height_px": 1536,

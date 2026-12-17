@@ -21,7 +21,8 @@ def compute_dccs():
     PWR_REFRESH_RATE_MS = 1000
     
     # ---- CPU
-
+    
+    # TODO fix power reading giving 0
     cpu_power_w = 0
 
     power_counter_elapsed_ms= (time.time_ns() - power_last_time_ns) / 1000000

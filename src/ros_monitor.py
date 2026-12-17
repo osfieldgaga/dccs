@@ -96,6 +96,9 @@ class SensorMonitor(Node):
             "encoding": msg.encoding,
             "step": msg.step,
             "is_bigendian": msg.is_bigendian,
+            "width": msg.width,
+            "height": msg.height,
+            "npixels": msg.width * msg.height,
         }
         self.destroy_subscription(self._img_once_sub)
         self._img_once_sub = None
@@ -137,6 +140,12 @@ class SensorMonitor(Node):
         now = time.monotonic_ns()
         now_stamp_ns = msg.header.stamp.sec * 1_000_000_000 + msg.header.stamp.nanosec
 
+        static = self._cam_static
+        if static is None:
+            self._cam_last_dt = now
+            self._cam_last_stamp = now_stamp_ns
+            return
+
 
         if self._cam_last_dt is not None and self._cam_last_stamp is not None:
             period_ns = now - self._cam_last_dt
@@ -147,13 +156,13 @@ class SensorMonitor(Node):
             with self._lock:
                 self.cam.update({
                     "sensor_stamp_ns": now_stamp_ns,
-                    "width": msg.width,
-                    "height": msg.height,
-                    "npixels": msg.width * msg.height,
                     "encoding": static.get("encoding"),
+                    "width": static.get("width"),
+                    "height": static.get("height"),
+                    "npixels": static.get("width") * static.get("height"),
                     "step": step,
                     "is_bigendian": static.get("is_bigendian"),
-                    "img_size_bytes": step * msg.height if step else None,
+                    "img_size_bytes": step * static.get("height") if step else None,
                     "hz": round(1e9 / period_ns, 2) if period_ns > 0 else None,
                     "hz_stamp": round(1e9 / stamp_period_ns, 2) if stamp_period_ns > 0 else None,
                 })
@@ -163,9 +172,6 @@ class SensorMonitor(Node):
 
     def cam_meta_callback(self, msg: CameraInfo):
     
-            now = time.monotonic_ns()
-            now_stamp_ns = msg.header.stamp.sec * 1_000_000_000 + msg.header.stamp.nanosec
-    
             if self._cam_last_dt is not None and self._cam_last_stamp is not None:
                 with self._lock:
                     self.cam.update({
@@ -174,9 +180,6 @@ class SensorMonitor(Node):
                         "gain": msg.gain,
                     })
     
-            self._cam_last_dt = now
-            self._cam_last_stamp = now_stamp_ns
-
 
     def snapshot_sensors(self):
         with self._lock:
@@ -184,6 +187,13 @@ class SensorMonitor(Node):
                 "lidar": dict(self.lidar),
                 "cam": dict(self.cam),
             }
+
+    def reset_cam_static(self):
+        with self._lock:
+            self._cam_static = None
+        if self._img_once_sub is None:
+            self._img_once_sub = self.create_subscription(
+                Image, '/flir_camera/image_raw', self.img_once_callback, qos_profile_sensor_data)
 
 
 def main(args=None):
